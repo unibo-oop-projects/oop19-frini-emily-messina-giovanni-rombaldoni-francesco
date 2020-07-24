@@ -1,27 +1,77 @@
-apply plugin: 'java'
-apply plugin: 'jacoco'
-apply plugin: 'application'
-apply plugin: 'eclipse'
-
-
-mainClassName = 'notwist.Main'
+plugins {
+	id 'com.github.johnrengelman.shadow' version '5.2.0'
+    id 'java'
+    id 'eclipse'
+    id 'application'
+    id 'pmd'
+    id 'checkstyle'
+    id 'build-dashboard'
+    id "io.freefair.lombok" version "5.0.1"
+    id 'org.openjfx.javafxplugin' version '0.0.8'
+    id "de.aaschmid.cpd" version "3.1"
+    id "com.github.spotbugs" version "4.0.5"
+}
 
 repositories {
     jcenter()
     mavenCentral()
-    maven {
+	maven {
         url  "https://dl.bintray.com/jformdesigner/flatlaf" 
     }
+}
+
+application {
+    mainClassName = 'notwist.Main'
 }
 
 dependencies {
     testImplementation     'junit:junit:4.13'
     compile group: 'mysql', name: 'mysql-connector-java', version: '5.1.6'
     compile group: 'org.netbeans.external', name: 'AbsoluteLayout', version: 'RELEASE701'
-	runtime group: 'com.formdev', name: 'flatlaf', version: '0.20'
+	implementation 'com.formdev:flatlaf:0.34'  
+}
 
- 
-   	
-	  
+spotbugs {
+    setEffort("max")
+    setReportLevel("low")
+    showProgress.set(true)
+    def excludeFile = file("${project.rootProject.projectDir}/config/spotbugs/excludes.xml")
+    if (excludeFile.exists()) {
+        excludeFilter.set(excludeFile)
+    }
+}
+
+tasks.withType(com.github.spotbugs.snom.SpotBugsTask.class) {
+    ignoreFailures = true
+    reports {
+        create("html") {
+            enabled = true
+        }
+    }
+}
+
+pmd {
+    ruleSets = []
+    ruleSetConfig = resources.text.fromFile("${project.rootProject.projectDir}/config/pmd/pmd.xml")
+    ignoreFailures = true
+}
+
+cpd {
+    ignoreFailures = true
+}
+
+tasks.withType(de.aaschmid.gradle.plugins.cpd.Cpd.class) {
+    reports {
+        xml.setEnabled(false)
+        text.setEnabled(true)
+    }
+    language = "java"
+    minimumTokenCount = 50
+    ignoreFailures = true
+    source = sourceSets.main.allJava
+}
+
+checkstyle {
+    ignoreFailures = true
 }
 
