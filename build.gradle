@@ -44,7 +44,7 @@ spotbugs {
 tasks.withType(com.github.spotbugs.snom.SpotBugsTask.class) {
     ignoreFailures = true
     reports {
-        create("html") {
+        create("text") {
             enabled = true
         }
     }

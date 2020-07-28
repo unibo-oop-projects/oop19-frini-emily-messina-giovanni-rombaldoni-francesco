@@ -199,7 +199,6 @@ public class LoginPan extends JPanel implements PreGui {
 		return this.mailField.getText();
 	}
 
-	@SuppressWarnings("deprecation")
 	@Override
 	public final String getPassword() {
 		return this.psswField.getText(); //We need to get the text to pass it to the cripter
